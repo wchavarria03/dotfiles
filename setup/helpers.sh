@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+# Root of the dotfiles checkout these scripts live in (e.g. ~/personal/dotfiles on
+# the Mac, /home/walter/dotfiles on the homelab). Export DOTFILES_DIR to override.
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
 # Prompts for OS type if OS_TYPE is not already set.
 # Safe to call multiple times — only prompts once per session.
 ensure_os_type() {
