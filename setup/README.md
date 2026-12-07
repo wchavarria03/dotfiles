@@ -97,9 +97,22 @@ Pick **2) homeserver** at the OS prompt. Packages on the homeserver come from th
 |-------|-------------|
 | 1 | Makes all scripts executable |
 | 2 | Creates the standard folders |
-| 3 | Clones the dotfiles repo and symlinks it via `stow`; enables the repo's git hooks |
+| 3 | Fast-forwards the checkout the script runs from, symlinks it via `stow`, links the Claude instructions into `~/.claude`; enables the repo's git hooks |
 
 Not run on the homeserver: the secrets, notes and API collections clones (the homelab keeps its own notes vault), 1Password commit signing, and the direnv PAT setup. Stow links every tracked config, including macOS-only ones such as AeroSpace, which are harmless there.
+
+### Checkout path
+
+The scripts use the checkout they live in (`DOTFILES_DIR`, set in `helpers.sh`), not a fixed `~/personal/dotfiles`: `/home/walter/dotfiles` on the homelab, `~/personal/dotfiles` on the Mac. Export `DOTFILES_DIR` to override. Run `install.sh` from the main checkout, not from a feature worktree, or the symlinks will point into the worktree.
+
+### Claude instructions (`~/.claude`)
+
+On the homeserver stow skips `.claude/` (`--ignore='^/\.claude'`) and `link_claude_files` in `setup_stow.sh` links only what is tracked:
+
+- `~/.claude/CLAUDE.md` -> `$DOTFILES_DIR/.claude/CLAUDE.md`
+- each tracked `.claude/skills/*` and `.claude/hooks/*` entry (none today), after creating `~/.claude/skills` and `~/.claude/hooks` so they stay real directories (`skills/synced` is left alone)
+
+It never touches `settings.json` (the homelab's has a machine-specific herdr hook) or `settings.local.json`, and it skips, with a message, any real file already at a link location. Re-running is safe. `setup_stow_clean_up` removes only the symlinks that point into this repo.
 
 ---
 

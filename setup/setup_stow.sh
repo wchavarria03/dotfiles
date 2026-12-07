@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 
+# The checkout path comes from DOTFILES_DIR (helpers.sh), not a hardcoded
+# ~/personal/dotfiles, so this works from any location (e.g. /home/walter/dotfiles).
 setup_stow() {
-    if [ ! -d ~/personal/dotfiles ]; then
-        echo "Dotfiles repo not found at ~/personal/dotfiles — skipping stow."
+    if [ ! -d "$DOTFILES_DIR" ] || ! command -v stow > /dev/null; then
+        echo "Dotfiles repo not found at $DOTFILES_DIR, or stow is not installed — skipping stow."
         return 1
     fi
 
-    cd ~/personal/dotfiles || exit
-    stow . -t ~/
+    if [ "${OS_TYPE:-mac}" = "mac" ]; then
+        (cd "$DOTFILES_DIR" && stow . -t ~/)
+    else
+        # ~/.claude is machine-specific on the homeserver (its own settings.json hook,
+        # skills/synced, settings.local.json), so stow must not manage it there.
+        (cd "$DOTFILES_DIR" && stow --ignore='^/\.claude' . -t ~/)
+        link_claude_files
+    fi
     echo "${COLOR_GREEN}-- Dotfiles symlinked via stow.${COLOR_RESET}"
-    cd - > /dev/null || exit
 
     # 1Password signing and direnv PAT helpers are macOS-only (no desktop app on the homeserver).
     if [ "${OS_TYPE:-mac}" = "mac" ]; then
@@ -20,9 +27,62 @@ setup_stow() {
     ensure_git_hooks_path
 }
 
+# Path as written into ~/.gitconfig.local: `~/...` when the checkout is under $HOME
+# (same string the Mac has always used, so no duplicate include is added).
+dotfiles_dir_for_gitconfig() {
+    case "$DOTFILES_DIR" in
+        "$HOME"/*) printf '~%s' "${DOTFILES_DIR#"$HOME"}" ;;
+        *) printf '%s' "$DOTFILES_DIR" ;;
+    esac
+}
+
+# Homeserver only. Links just the tracked Claude instructions into ~/.claude:
+#   CLAUDE.md, plus each tracked skills/* and hooks/* entry (none tracked today).
+# Never touches settings.json or settings.local.json (machine-specific), and never
+# replaces a real (non-symlink) file. Parent dirs are created first so they stay real
+# directories (e.g. skills/synced is left alone). Safe to run multiple times.
+link_claude_files() {
+    local src="$DOTFILES_DIR/.claude" dst="$HOME/.claude" kind entry
+
+    mkdir -p "$dst"
+    link_claude_entry "$src/CLAUDE.md" "$dst/CLAUDE.md"
+
+    for kind in skills hooks; do
+        [ -d "$src/$kind" ] || continue
+        mkdir -p "$dst/$kind"
+        for entry in "$src/$kind"/*; do
+            [ -e "$entry" ] || continue
+            link_claude_entry "$entry" "$dst/$kind/$(basename "$entry")"
+        done
+    done
+}
+
+link_claude_entry() {
+    local target="$1" link="$2"
+
+    [ -e "$target" ] || return 0
+    if [ -e "$link" ] && [ ! -L "$link" ]; then
+        echo "-- Skipping $link: a real file exists there (move it aside to link)."
+        return 0
+    fi
+    ln -sfn "$target" "$link"
+    echo "${COLOR_GREEN}-- Linked $link.${COLOR_RESET}"
+}
+
+# Removes only symlinks that point into this repo's .claude/. Safe to run multiple times.
+unlink_claude_files() {
+    local link
+    for link in "$HOME/.claude/CLAUDE.md" "$HOME"/.claude/skills/* "$HOME"/.claude/hooks/*; do
+        [ -L "$link" ] || continue
+        case "$(readlink "$link")" in
+            "$DOTFILES_DIR/.claude/"*) rm "$link" ;;
+        esac
+    done
+}
+
 # Repo-local (not --global) so only this repo runs the gitleaks pre-commit hook.
 ensure_git_hooks_path() {
-    git -C ~/personal/dotfiles config core.hooksPath .githooks
+    git -C "$DOTFILES_DIR" config core.hooksPath .githooks
     echo "${COLOR_GREEN}-- Git hooks enabled (.githooks).${COLOR_RESET}"
 }
 
@@ -32,7 +92,8 @@ ensure_git_hooks_path() {
 # never tokens), so this only ensures it has an [include] pointing at the
 # tracked signing config — safe to run multiple times.
 ensure_gitconfig_local_signing() {
-    local signing_include="~/personal/dotfiles/.config/git/gitconfig.mac.signing"
+    local signing_include
+    signing_include="$(dotfiles_dir_for_gitconfig)/.config/git/gitconfig.mac.signing"
     local local_config="$HOME/.gitconfig.local"
 
     touch "$local_config"
@@ -48,14 +109,15 @@ ensure_gitconfig_local_signing() {
 # Safe to run multiple times.
 ensure_gitconfig_local_github_auth() {
     local local_config="$HOME/.gitconfig.local"
-    local dir name
+    local dir name dotfiles_path
 
     touch "$local_config"
+    dotfiles_path="$(dotfiles_dir_for_gitconfig)"
 
     for dir in personal work; do
         name="gitdir:~/$dir/"
         if ! grep -qF "[includeIf \"$name\"]" "$local_config"; then
-            printf '[includeIf "%s"]\n    path = ~/personal/dotfiles/.config/git/gitconfig.%s\n' "$name" "$dir" >> "$local_config"
+            printf '[includeIf "%s"]\n    path = %s/.config/git/gitconfig.%s\n' "$name" "$dotfiles_path" "$dir" >> "$local_config"
             echo "${COLOR_GREEN}-- Added $dir GitHub credential include to ~/.gitconfig.local.${COLOR_RESET}"
         fi
     done
@@ -82,8 +144,11 @@ write_envrc() {
 }
 
 setup_stow_clean_up() {
-    cd ~/personal/dotfiles || exit
-    stow -D . -t ~/
+    if [ "${OS_TYPE:-mac}" = "mac" ]; then
+        (cd "$DOTFILES_DIR" && stow -D . -t ~/)
+    else
+        (cd "$DOTFILES_DIR" && stow -D --ignore='^/\.claude' . -t ~/)
+        unlink_claude_files
+    fi
     echo "${COLOR_GREEN}-- Dotfiles symlinks removed.${COLOR_RESET}"
-    cd - > /dev/null || exit
 }

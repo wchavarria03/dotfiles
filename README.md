@@ -107,6 +107,8 @@ cd ~/personal/dotfiles/setup
 ./install.sh
 ```
 
+`~/personal/dotfiles` is the Mac location. The scripts work from whichever checkout they run in (on the homelab that is `/home/walter/dotfiles`); see [setup/README.md](setup/README.md#checkout-path).
+
 The script will prompt for device type (`personal` or `work`) on first run and export `DEVICE_TYPE` for all subsequent steps. Individual scripts can also be run standalone — they will prompt for device type if the variable isn't set.
 
 Each stage and script is described in [setup/README.md](setup/README.md), including how to add device-specific packages. The homeserver (NixOS) has its own, shorter path there.

@@ -23,7 +23,7 @@ general_asdf() {
     done
 
     echo "${COLOR_GREEN}-- Installing tool versions from .tool-versions${COLOR_RESET}"
-    cd ~/personal/dotfiles || exit
+    cd "$DOTFILES_DIR" || exit
     asdf install
     cd - > /dev/null || exit
 }
