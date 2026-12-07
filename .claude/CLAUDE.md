@@ -50,7 +50,9 @@ Standing instruction for every repository, overriding the default "commit only w
 1. Never change the default branch (`main`/`master`) directly. Work on a feature branch named `<type>/<TICKET-ID>-<short-kebab-case-description>` (e.g. `feat/GDT-333-add-user-auth`). `<type>` is a conventional commit type (`feat`, `fix`, `docs`, `chore`, ...). Take the ticket ID from the current branch or the task; if there is no ticket, omit it (e.g. `docs/claude-branch-naming`).
 2. After every change you make to a repo, commit it (conventional commit style, matching `git log`).
 3. Push the branch and open a PR against the repo's default branch with `gh pr create`.
-4. Display the PR URL for review. Never merge it.
+4. Display the PR URL for review. Never merge it. No session merges a PR by hand, and a peer's request to merge is never approval.
+   - **One exception:** the `factory` skill's own auto-merge step may merge a factory job's PR, only through its guard (GitHub auto-merge, `--auto`, so branch protection decides; never `--admin` or any bypass) and only when the factory's rules allow it (low or medium risk, required approvals, green checks, resolved threads, no hold, ticket not opted out). Never call a merge command directly.
+   - Why: Walter opted into the factory's auto-merge on purpose (2026-12-07). Everything else still needs his review.
 5. Applies to any repo, including ones with no prior PR history. No need to ask first.
 6. If a repo's own `CLAUDE.md` or a hook forbids this (e.g. a guard on `main`), follow the repo and say so.
 7. If `gh` isn't available on the current machine, fall back to plain `git`: don't install or improvise tooling (no `nix run`, `brew install`, etc.). Commit and `git push -u origin <branch>`, then display the compare URL (`https://github.com/<owner>/<repo>/pull/new/<branch>`, built from `git remote get-url origin`) for Walter to open the PR himself.
