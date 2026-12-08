@@ -1,5 +1,39 @@
 #!/usr/bin/env bash
 
+# Paths stow must NOT link on the headless NixOS homeserver. Stow regexes are matched
+# against the path relative to the repo root with no leading slash (a leading `^/`
+# silently matches nothing), anchored here with ^ and $.
+#   Machine-specific on the homelab: .claude (see link_claude_files), .config/gh
+#   (live login), .gitconfig, .config/git (1Password/macOS signing + PAT helpers).
+#   Mac, GUI or 1Password only: window manager, terminal, Homebrew, asdf (packages
+#   come from nix), rustup, herdr-app, carapace, `op` shell function.
+# Anything not listed stays stowed (nvim, zsh, lazygit, starship, ... see the PR "unsure" list).
+HOMESERVER_STOW_IGNORES=(
+    '^\.claude$'
+    '^\.config/gh$'
+    '^\.gitconfig$'
+    '^\.config/git$'
+    '^\.config/aerospace$'
+    '^\.config/wezterm$'
+    '^\.config/homebrew$'
+    '^\.config/herdr-app$'
+    '^\.config/carapace$'
+    '^\.asdf$'
+    '^\.asdfrc$'
+    '^\.tool-versions$'
+    '^\.cargo$'
+    '^\.zsh_autoload_functions$'
+)
+
+# Runs stow in $DOTFILES_DIR with the homeserver ignore list. Extra args (e.g. -D, -n -v) pass through.
+homeserver_stow() {
+    local ignore_args=() pattern
+    for pattern in "${HOMESERVER_STOW_IGNORES[@]}"; do
+        ignore_args+=("--ignore=$pattern")
+    done
+    (cd "$DOTFILES_DIR" && stow "$@" "${ignore_args[@]}" . -t ~/)
+}
+
 # The checkout path comes from DOTFILES_DIR (helpers.sh), not a hardcoded
 # ~/personal/dotfiles, so this works from any location (e.g. /home/walter/dotfiles).
 setup_stow() {
@@ -13,7 +47,7 @@ setup_stow() {
     else
         # ~/.claude is machine-specific on the homeserver (its own settings.json hook,
         # skills/synced, settings.local.json), so stow must not manage it there.
-        (cd "$DOTFILES_DIR" && stow --ignore='^/\.claude' . -t ~/)
+        homeserver_stow
         link_claude_files
     fi
     echo "${COLOR_GREEN}-- Dotfiles symlinked via stow.${COLOR_RESET}"
@@ -147,7 +181,7 @@ setup_stow_clean_up() {
     if [ "${OS_TYPE:-mac}" = "mac" ]; then
         (cd "$DOTFILES_DIR" && stow -D . -t ~/)
     else
-        (cd "$DOTFILES_DIR" && stow -D --ignore='^/\.claude' . -t ~/)
+        homeserver_stow -D
         unlink_claude_files
     fi
     echo "${COLOR_GREEN}-- Dotfiles symlinks removed.${COLOR_RESET}"

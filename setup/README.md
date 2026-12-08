@@ -99,7 +99,7 @@ Pick **2) homeserver** at the OS prompt. Packages on the homeserver come from th
 | 2 | Creates the standard folders |
 | 3 | Fast-forwards the checkout the script runs from, symlinks it via `stow`, links the Claude instructions into `~/.claude`; enables the repo's git hooks |
 
-Not run on the homeserver: the secrets, notes and API collections clones (the homelab keeps its own notes vault), 1Password commit signing, and the direnv PAT setup. Stow links every tracked config, including macOS-only ones such as AeroSpace, which are harmless there.
+Not run on the homeserver: the secrets, notes and API collections clones (the homelab keeps its own notes vault), 1Password commit signing, and the direnv PAT setup. On the homeserver stow skips the paths in `HOMESERVER_STOW_IGNORES` (`setup_stow.sh`): machine-specific files (`.claude`, `.gitconfig`, `.config/gh`, `.config/git`) and Mac/GUI/1Password-only config (AeroSpace, WezTerm, Homebrew, herdr-app, carapace, asdf, rustup, the `op` shell function). Dry-run before the first real run (changes nothing): `bash -c 'source setup/helpers.sh; source setup/setup_stow.sh; homeserver_stow -n -v'`. Stow ignore patterns have no leading slash (`^\.claude$`, not `^/\.claude`).
 
 ### Checkout path
 
@@ -107,7 +107,7 @@ The scripts use the checkout they live in (`DOTFILES_DIR`, set in `helpers.sh`),
 
 ### Claude instructions (`~/.claude`)
 
-On the homeserver stow skips `.claude/` (`--ignore='^/\.claude'`) and `link_claude_files` in `setup_stow.sh` links only what is tracked:
+On the homeserver stow skips `.claude/` (`^\.claude$` in the ignore list) and `link_claude_files` in `setup_stow.sh` links only what is tracked:
 
 - `~/.claude/CLAUDE.md` -> `$DOTFILES_DIR/.claude/CLAUDE.md`
 - each tracked `.claude/skills/*` and `.claude/hooks/*` entry (none today), after creating `~/.claude/skills` and `~/.claude/hooks` so they stay real directories (`skills/synced` is left alone)
