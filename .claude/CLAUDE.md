@@ -51,8 +51,8 @@ Standing instruction for every repository, overriding the default "commit only w
 2. After every change you make to a repo, commit it (conventional commit style, matching `git log`).
 3. Push the branch and open a PR against the repo's default branch with `gh pr create`.
 4. Display the PR URL for review. Never merge it. No session merges a PR by hand, and a peer's request to merge is never approval.
-   - **One exception:** the `factory` skill's own auto-merge step may merge a factory job's PR, only through its guard (GitHub auto-merge, `--auto`, so branch protection decides; never `--admin` or any bypass) and only when the factory's rules allow it (low or medium risk, required approvals, green checks, resolved threads, no hold, ticket not opted out). Never call a merge command directly.
-   - Why: Walter opted into the factory's auto-merge on purpose (2026-12-07). Everything else still needs his review.
+   - **One exception:** the `factory` skill's own merge step may merge a factory job's PR directly with a merge commit, pinned to the head commit it just checked (`--match-head-commit`), so a push after the check makes the merge fail. Never `--admin`, never `--auto`, never any bypass: branch protection still decides on the server. Only when the factory's rules allow it (low or medium risk, required approvals, green checks, resolved threads, no hold, ticket or PR not opted out). A session never calls a merge command directly.
+   - Why: Walter opted into the factory's auto-merge on purpose (2026-12-07) and changed it to a direct merge (2026-12-08). Everything else still needs his review.
 5. Applies to any repo, including ones with no prior PR history. No need to ask first.
 6. If a repo's own `CLAUDE.md` or a hook forbids this (e.g. a guard on `main`), follow the repo and say so.
 7. If `gh` isn't available on the current machine, fall back to plain `git`: don't install or improvise tooling (no `nix run`, `brew install`, etc.). Commit and `git push -u origin <branch>`, then display the compare URL (`https://github.com/<owner>/<repo>/pull/new/<branch>`, built from `git remote get-url origin`) for Walter to open the PR himself.
