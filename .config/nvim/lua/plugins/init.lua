@@ -17,46 +17,27 @@ load(specs, 'plugins.snacks')
 load(specs, 'plugins.ui.colorscheme')
 load(specs, 'plugins.ui.nvim-web-devicons')
 load(specs, 'plugins.ui.which-key')
-load(specs, 'plugins.ui.incline')
 load(specs, 'plugins.ui.lualine')
 
 -- Editor
 load(specs, 'plugins.editor.dadbod')
 load(specs, 'plugins.editor.flash')
-load(specs, 'plugins.editor.todo-comments')
-load(specs, 'plugins.editor.yanky')
 load(specs, 'plugins.editor.mini')
 load(specs, 'plugins.editor.smart-splits')
-
--- LSP
-load(specs, 'plugins.lsp.mason')
-load(specs, 'plugins.lsp.lazydev')
-load(specs, 'plugins.lsp.lsp')
-
--- Linting
-load(specs, 'plugins.linting.nvim-lint')
-load(specs, 'plugins.linting.mason-nvim-lint')
 
 -- Formatting
 load(specs, 'plugins.conform-nvim')
 
--- Diagnostics
-load(specs, 'plugins.trouble')
-
 -- Git
 load(specs, 'plugins.git.gitsigns')
-load(specs, 'plugins.git.diffview')
 
 -- Utils
 load(specs, 'plugins.utils.cloak')
 load(specs, 'plugins.utils.kulala')
-load(specs, 'plugins.utils.precognition')
 
 -- Languages
 load(specs, 'plugins.treesitter.treesitter')
 load(specs, 'plugins.languages.render-markdown-nvim')
-load(specs, 'plugins.languages.image')
-load(specs, 'plugins.languages.markdown-preview-nvim')
 
 -- Completion
 load(specs, 'plugins.completion.blink')

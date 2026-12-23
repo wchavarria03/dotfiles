@@ -104,104 +104,6 @@ vim.api.nvim_create_autocmd('FileType', {
     end,
 })
 
-vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
-    callback = function(event)
-        local lsp_opts = { noremap = true, silent = true, buffer = event.buf }
-
-        lsp_opts.desc = 'Lsp Info'
-        vim.keymap.set('n', '<leader>cl', function()
-            require('snacks').picker.lsp_config()
-        end, lsp_opts) -- show lsp info
-
-        lsp_opts.desc = 'Show References'
-        vim.keymap.set('n', 'gR', function()
-            require('snacks').picker.lsp_references()
-        end, lsp_opts)
-
-        lsp_opts.desc = 'Go to Declaration'
-        vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, lsp_opts) -- go to declaration
-
-        lsp_opts.desc = 'Go to Definition'
-        vim.keymap.set('n', 'gd', function()
-            require('snacks').picker.lsp_definitions()
-        end, lsp_opts)
-
-        lsp_opts.desc = 'Go to Implementation'
-        vim.keymap.set('n', 'gi', function()
-            require('snacks').picker.lsp_implementations()
-        end, lsp_opts)
-
-        lsp_opts.desc = 'Show LSP type definitions'
-        vim.keymap.set('n', 'gt', function()
-            require('snacks').picker.lsp_type_definitions()
-        end, lsp_opts)
-
-        lsp_opts.desc = 'Code Actions'
-        vim.keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, lsp_opts) -- see available code actions, in visual mode will apply to selection
-
-        lsp_opts.desc = 'Smart rename'
-        vim.keymap.set('n', '<leader>cR', vim.lsp.buf.rename, lsp_opts) -- smart rename
-
-        lsp_opts.desc = 'Line diagnostics'
-        vim.keymap.set('n', '<leader>cd', vim.diagnostic.open_float, lsp_opts) -- show diagnostics for line
-
-        lsp_opts.desc = 'Go to previous diagnostic'
-        vim.keymap.set('n', '[d', function()
-            vim.diagnostic.jump { count = -1, float = true }
-        end, lsp_opts) -- jump to previous diagnostic in buffer
-
-        lsp_opts.desc = 'Go to next diagnostic'
-        vim.keymap.set('n', ']d', function()
-            vim.diagnostic.jump { count = 1, float = true }
-        end, lsp_opts) -- jump to next diagnostic in buffer
-
-        lsp_opts.desc = 'Show documentation for what is under cursor'
-        vim.keymap.set('n', 'K', function()
-            vim.lsp.buf.hover {
-                border = 'single',
-                offset_x = 10,
-                offset_y = 10,
-            }
-        end, lsp_opts) -- show documentation for what is under cursor
-
-        lsp_opts.desc = 'Run Codelens'
-        vim.keymap.set({ 'n', 'v' }, '<leader>cc', function()
-            vim.lsp.codelens.run()
-        end, lsp_opts)
-
-        lsp_opts.desc = 'Refresh & Display Codelens'
-        vim.keymap.set('n', '<leader>cC', function()
-            vim.lsp.codelens.refresh()
-        end, lsp_opts)
-
-        lsp_opts.desc = 'Restart LSP'
-        vim.keymap.set('n', '<leader>lr', ':LspRestart<CR>', lsp_opts) -- mapping to restart lsp if necessary
-
-        -- Enable document color highlights if the server supports it (e.g. cssls, tailwindcss)
-        if #vim.lsp.get_clients { bufnr = event.buf, method = 'textDocument/documentColor' } > 0 then
-            vim.lsp.document_color.enable(true, { bufnr = event.buf })
-        end
-
-        -- Note: Inlay hints toggle is handled globally by Snacks in keymaps.lua (<leader>th)
-    end,
-})
-
-vim.api.nvim_create_autocmd('LspProgress', {
-    ---@param ev {data: {client_id: integer, params: lsp.ProgressParams}}
-    callback = function(ev)
-        local spinner = { '⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏' }
-        vim.notify(vim.lsp.status(), 'info', {
-            id = 'lsp_progress',
-            title = 'LSP Progress',
-            opts = function(notif)
-                notif.icon = ev.data.params.value.kind == 'end' and ' '
-                    or spinner[math.floor(vim.uv.hrtime() / (1e6 * 80)) % #spinner + 1]
-            end,
-        })
-    end,
-})
-
 local pack_changed_hooks = {
     ['blink.cmp'] = function(data)
         if not data.active then
@@ -218,12 +120,6 @@ local pack_changed_hooks = {
                 end
             end,
         })
-    end,
-    ['markdown-preview.nvim'] = function(data)
-        if not data.active then
-            pcall(vim.cmd.packadd, 'markdown-preview.nvim')
-        end
-        vim.fn['mkdp#util#install_sync']()
     end,
     ['nvim-treesitter'] = function()
         vim.notify('Updating treesitter parsers...', vim.log.levels.INFO)

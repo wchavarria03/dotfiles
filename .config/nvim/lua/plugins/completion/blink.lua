@@ -33,26 +33,13 @@ function M.setup()
             },
         },
 
+        -- No LSP in this config: complete from paths and open buffers only
         sources = {
-            default = { 'lazydev', 'lsp', 'path', 'buffer' },
-            providers = {
-                lazydev = {
-                    name = 'LazyDev',
-                    module = 'lazydev.integrations.blink',
-                    score_offset = 100,
-                },
-            },
+            default = { 'path', 'buffer' },
         },
 
         keymap = {
             preset = 'default',
-            ['<Tab>'] = {
-                'snippet_forward',
-                function()
-                    return vim.lsp.inline_completion.get()
-                end,
-                'fallback',
-            },
         },
     }
 end
