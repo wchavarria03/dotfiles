@@ -26,6 +26,8 @@ general_packages() {
         gitleaks # secret scanning in .githooks/pre-commit
         glow # markdown previewer
         gnupg
+        golangci-lint # Go linter
+        grype # vulnerability scanner, used by the fix-vulnerabilities skill
         imagemagick # required for image.nvim inline image rendering
         jq
         lazygit
@@ -33,6 +35,7 @@ general_packages() {
         mysql-client # required for dadbod mysql connections
         neovim
         openspec # spec-driven development for AI coding assistants
+        parallel # GNU parallel; no caller in this repo yet, kept until decided (see PR)
         pngpaste # clipboard screenshots
         podman
         ripgrep
