@@ -10,59 +10,29 @@ M.plugins = {
 function M.setup()
     vim.cmd.packadd 'nvim-treesitter'
 
+    -- Parsers nvim needs plus the languages Walter reads (markdown, go, python).
+    -- Nothing is installed at launch (no network): run :TSInstallParsers once on a new machine.
     local parsers = {
         'bash',
-        'beancount',
-        'css',
-        'csv',
-        'diff',
-        'dockerfile',
-        'git_config',
-        'git_rebase',
-        'gitattributes',
-        'gitcommit',
-        'gitignore',
         'go',
         'gomod',
         'gosum',
-        'gotmpl',
         'gowork',
-        'html',
-        'javascript',
-        'jsdoc',
         'json',
-        'json5',
         'lua',
-        'luadoc',
-        'luap',
-        'make',
         'markdown',
         'markdown_inline',
-        'nginx',
-        'ninja',
-        'printf',
         'python',
         'query',
-        'regex',
-        'rst',
-        'scss',
-        'terraform',
         'toml',
-        'tsx',
-        'typescript',
         'vim',
         'vimdoc',
-        'xml',
         'yaml',
     }
 
-    vim.schedule(function()
-        for _, parser in ipairs(parsers) do
-            if not vim.treesitter.language.get_lang(parser) then
-                vim.cmd('TSInstall ' .. parser)
-            end
-        end
-    end)
+    vim.api.nvim_create_user_command('TSInstallParsers', function()
+        require('nvim-treesitter').install(parsers)
+    end, { desc = 'Install the configured treesitter parsers' })
 
     vim.api.nvim_create_autocmd('FileType', {
         pattern = '*',
