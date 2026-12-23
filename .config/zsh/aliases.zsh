@@ -2,7 +2,6 @@
 alias p=podman
 alias pc="podman compose"
 alias dkill="pgrep \"podman\" | xargs kill -9"
-alias hcat='highlight -O ansi'
 
 alias v='nvim -w ~/.vimlog "$@"'
 alias vi='nvim -w ~/.vimlog "$@"'
@@ -15,7 +14,7 @@ lst() {
 }
 
 alias l='eza -lah'
-alias ls='eza -lag --header --classify --no-user --no-permissions --icons=auto' alias lst="lst"
+alias ls='eza -lag --header --classify --no-user --no-permissions --icons=auto'
 alias c='clear'
 alias trim="awk '{\$1=\$1;print}'"
 alias ..='cd ..'
@@ -29,8 +28,8 @@ alias h='history'
 # Set up the alias to call the function
 # alias notes="$DOTFILES/scripts/notes.sh"
 
-# AWS Profile Switcher
-source "$HOME/personal/scripts/awsp/awsp_alias.zsh"
+# AWS Profile Switcher (optional: only when the scripts repo is checked out)
+[[ -r "$HOME/personal/scripts/awsp/awsp_alias.zsh" ]] && source "$HOME/personal/scripts/awsp/awsp_alias.zsh"
 
 # GIT ALIASES -----------------------------------------------------------------
 alias gc='git commit'

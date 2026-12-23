@@ -6,6 +6,7 @@ else
     # Intel
     eval "$(/usr/local/bin/brew shellenv)"
 fi
+# shellenv exports HOMEBREW_PREFIX: no need to fork `brew --prefix` again
 
 ### PATH: the single place PATH is set (typeset -U drops duplicates) ###
 # Order is highest priority first. cargo/carapace only prepend themselves when
@@ -26,22 +27,14 @@ path=(
     "$HOME/.local/bin"
 )
 
-# Source plugins manually
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-if type brew &>/dev/null; then
-    FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
-fi
+# brew's site-functions are already on fpath (brew shellenv); keep it explicit for safety
+fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
 
 # You may need to manually set your language environment
 export LANG=en_US.UTF-8
 
 # Set personal aliases, overriding those provided
 source $DOTFILES/.config/zsh/aliases.zsh
-
-# Bash completion
-[[ -r "/usr/local/etc/profile.d/bash_completion.sh" ]] && . "/usr/local/etc/profile.d/bash_completion.sh"
 
 eval "$(starship init zsh)"
 eval "$(zoxide init --cmd cd zsh)"
@@ -59,9 +52,17 @@ bindkey '¬' forward-word  # ⌥ + j [skip word forward]
 ### ASDF completions ###
 fpath=(${ASDF_DATA_DIR:-$HOME/.asdf}/completions $fpath)
 
-### Initialize brew completions ###
+### Completions: compinit runs once, after every fpath change ###
+# -C skips the security scan and trusts the cached dump; the dump is rebuilt (full compinit)
+# when it is missing or older than a day.
 autoload -Uz compinit
-compinit
+_zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
+if [[ -n ${_zcompdump}(#qN.mh+24) ]]; then
+    compinit -d "$_zcompdump"
+else
+    compinit -C -d "$_zcompdump"
+fi
+unset _zcompdump
 
 ### Carapace ###
 export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense' # optional
@@ -74,6 +75,10 @@ compdef v=nvim # bridge 'v' alias to nvim completions so carapace doesn't error
 
 ### DirEnv ###
 eval "$(direnv hook zsh)"
+
+# Plugins last: zsh-syntax-highlighting must be sourced after every widget/bindkey is set.
+source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # device-local overrides, not tracked (see ~/.gitconfig.local for git)
 [ -f "$HOME/.zshrc.local" ] && . "$HOME/.zshrc.local"
